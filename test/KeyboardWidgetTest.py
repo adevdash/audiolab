@@ -5,7 +5,8 @@ from PySide6.QtWidgets import QApplication, QWidget, QMainWindow, \
     QPushButton, QLabel, QLineEdit, QVBoxLayout, QMenu, QHBoxLayout, QComboBox
 import sys
 
-sys.path.append('../src')
+from pathlib import Path
+sys.path.append(str(Path('./src').resolve()))
 from view.Keyboard import Keyboard, WhiteKey, BlackKey, Key
 
 class MainWindow(QMainWindow):
