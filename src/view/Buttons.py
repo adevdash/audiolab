@@ -71,8 +71,15 @@ class PlayPause(QPushButton):
             self.setText("Play")
 
 class Keyboard(QWidget):
-    def __init__(self):
-        pass
+    def __init__(self, keyMapping):
+        self.layout = QHBoxLayout()
+        self.keys = []
+        for k in keyMapping:
+            key = WhiteKey(k) if k["color"] == 'W' else BlackKey(k)
+            self.keys.append(key)
+            self.layout.addWidget(key)
+        self.setLayout(self.layout)
+
 class Key(QWidget):
     def __init__(self):
         super().__init__()
