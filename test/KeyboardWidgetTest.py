@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QApplication, QWidget, QMainWindow, \
 import sys
 
 sys.path.append('../src')
-from view.Buttons import Keyboard, WhiteKey, BlackKey, Key
+from view.Keyboard import Keyboard, WhiteKey, BlackKey, Key
 
 class MainWindow(QMainWindow):
     def __init__(self):
