@@ -1,7 +1,7 @@
-from PyQt6.QtCore import QSize, Qt
-from PyQt6.QtGui import QAction, QColor, QPalette
-from PyQt6 import QtGui
-from PyQt6.QtWidgets import QApplication, QWidget, QMainWindow, \
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QAction, QColor, QPalette
+from PySide6 import QtGui
+from PySide6.QtWidgets import QApplication, QWidget, QMainWindow, \
     QPushButton, QLabel, QLineEdit, QVBoxLayout, QMenu, QHBoxLayout, QComboBox
 import sys
 import random
