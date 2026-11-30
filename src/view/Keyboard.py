@@ -89,7 +89,7 @@ class WhiteKey(Key):
 class BlackKey(Key):
     def __init__(self, params, parent=None):
         super().__init__(params, parent)
-        self.color = "#17191c"
+        self.color = "#17191c" # near-black
         self.setStyleSheet(
             f"background-color: {self.color}; border: 1px solid #050607;"
             "border-bottom-left-radius: 3px; border-bottom-right-radius: 3px;"
