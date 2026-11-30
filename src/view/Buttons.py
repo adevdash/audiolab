@@ -1,15 +1,15 @@
-from PyQt6.QtCore import QSize, Qt
-from PyQt6.QtWidgets import (
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtWidgets import (
     QPushButton, QWidget, QHBoxLayout,
     QVBoxLayout, QLabel,
     QComboBox)
-from PyQt6.QtGui import QAction, QColor, QPalette
+from PySide6.QtGui import QAction, QColor, QPalette
 
 import sounddevice as sd
 import globals
 import time
 
-from PyQt6.QtCore import QRunnable, QThreadPool, QTimer, pyqtSlot
+from PySide6.QtCore import QRunnable, QThreadPool, QTimer, Slot
 # ...
 
 class AudioProcess(QRunnable):
@@ -20,7 +20,7 @@ class AudioProcess(QRunnable):
         self.parent = parent
         self.latency = latency
 
-    @pyqtSlot()
+    @Slot()
     def run(self):
         """Your long-running job goes in this method."""
         print("Thread start")

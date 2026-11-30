@@ -2,7 +2,7 @@ import numpy as np
 import sounddevice as sd
 import globals
 import sys
-from PyQt6.QtCore import QRunnable, QThreadPool, QTimer, pyqtSlot
+from PySide6.QtCore import QRunnable, QThreadPool, QTimer, Slot
 import time
 
 class Playable(object):
@@ -47,7 +47,7 @@ class AudioProcess(QRunnable):
         self.parent = parent
         self.latency = latency
 
-    @pyqtSlot()
+    @Slot()
     def run(self):
         """Your long-running job goes in this method."""
         print("Thread start")
