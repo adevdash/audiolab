@@ -12,6 +12,8 @@ for i in range(5):
             'note': k + str(i + 1)
         })
 
+pressed_color = "blue"
+
 class Keyboard(QWidget):
     def __init__(self, keyMapping = defaultKeyMapping):
         super().__init__()
@@ -57,12 +59,21 @@ class Key(QWidget):
         self.params = params
         self.setMouseTracking(True)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.pressed = False
 
     def mousePressEvent(self, e):
         print(self.params['note'])
+        self.pressed = True
+        self.setStyleSheet(
+            f"background-color: {pressed_color}"
+        )
 
     def mouseReleaseEvent(self, e):
         print("off")
+        self.pressed = False
+        self.setStyleSheet(
+            f"background-color: {self.color}"
+        )
 
     def mouseMoveEvent(self, e):
         pass
@@ -70,14 +81,16 @@ class Key(QWidget):
 class WhiteKey(Key):
     def __init__(self, params, parent=None):
         super().__init__(params, parent)
+        self.color = "white"
         self.setStyleSheet(
-            "background-color: white; border: 1px solid #c8cbd0; border-top: 0;"
+            f"background-color: {self.color}; border: 1px solid #c8cbd0; border-top: 0;"
         )
 
 class BlackKey(Key):
     def __init__(self, params, parent=None):
         super().__init__(params, parent)
+        self.color = "#17191c"
         self.setStyleSheet(
-            "background-color: #17191c; border: 1px solid #050607;"
+            f"background-color: {self.color}; border: 1px solid #050607;"
             "border-bottom-left-radius: 3px; border-bottom-right-radius: 3px;"
         )
