@@ -1,6 +1,5 @@
-from PyQt6.QtCore import QSize
-from PyQt6.QtWidgets import QWidget, QHBoxLayout
-from PyQt6.QtGui import QPalette, QColor
+from PyQt6.QtCore import QSize, Qt
+from PyQt6.QtWidgets import QWidget
 import audio.tuning
 
 defaultKeyMapping = []
@@ -16,21 +15,48 @@ for i in range(5):
 class Keyboard(QWidget):
     def __init__(self, keyMapping = defaultKeyMapping):
         super().__init__()
-        self.layout = QHBoxLayout()
         self.keys = []
+        self.whiteKeys = []
+        self.blackKeys = []
         for k in keyMapping:
-            key = WhiteKey(k) if k["color"] == 'W' else BlackKey(k)
+            key = WhiteKey(k, self) if k["color"] == 'W' else BlackKey(k, self)
             self.keys.append(key)
-            self.layout.addWidget(key)
+            if k["color"] == 'W':
+                self.whiteKeys.append(key)
+            else:
+                key.whiteIndex = len(self.whiteKeys)
+                self.blackKeys.append(key)
 
-        self.setLayout(self.layout)
+        self.setMinimumSize(QSize(280, 100))
+
+    def sizeHint(self):
+        return QSize(max(280, len(self.whiteKeys) * 24), 180)
+
+    def resizeEvent(self, event):
+        whiteCount = len(self.whiteKeys)
+        if whiteCount:
+            width = self.width()
+            height = self.height()
+            blackHeight = round(height * 0.62)
+            for index, key in enumerate(self.whiteKeys):
+                left = round(index * width / whiteCount)
+                right = round((index + 1) * width / whiteCount)
+                key.setGeometry(left, 0, right - left, height)
+
+            for key in self.blackKeys:
+                boundary = round(key.whiteIndex * width / whiteCount)
+                blackWidth = max(1, round(width / whiteCount * 0.62))
+                key.setGeometry(boundary - blackWidth // 2, 0, blackWidth, blackHeight)
+                key.raise_()
+
+        super().resizeEvent(event)
 
 class Key(QWidget):
-    def __init__(self, params):
-        super().__init__()
+    def __init__(self, params, parent=None):
+        super().__init__(parent)
         self.params = params
         self.setMouseTracking(True)
-        self.setAutoFillBackground(True)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
     def mousePressEvent(self, e):
         print(self.params['note'])
@@ -42,17 +68,16 @@ class Key(QWidget):
         pass
 
 class WhiteKey(Key):
-    def __init__(self, params):
-        super().__init__(params)
-        palette = self.palette()
-        palette.setColor(QPalette.ColorRole.Window, QColor("white"))
-        self.setPalette(palette)
-        self.setFixedSize(QSize(10, 80))
+    def __init__(self, params, parent=None):
+        super().__init__(params, parent)
+        self.setStyleSheet(
+            "background-color: white; border: 1px solid #c8cbd0; border-top: 0;"
+        )
 
 class BlackKey(Key):
-    def __init__(self, params):
-        super().__init__(params)
-        palette = self.palette()
-        palette.setColor(QPalette.ColorRole.Window, QColor("black"))
-        self.setPalette(palette)
-        self.setFixedSize(QSize(10, 40))
+    def __init__(self, params, parent=None):
+        super().__init__(params, parent)
+        self.setStyleSheet(
+            "background-color: #17191c; border: 1px solid #050607;"
+            "border-bottom-left-radius: 3px; border-bottom-right-radius: 3px;"
+        )
