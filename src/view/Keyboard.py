@@ -1,5 +1,6 @@
-from PyQt6.QtCore import QSize, Qt
-from PyQt6.QtWidgets import QWidget
+from PySide6.QtCore import QSize
+from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtWidgets import QWidget
 import audio.tuning
 
 defaultKeyMapping = []
@@ -56,7 +57,6 @@ class Key(QWidget):
         super().__init__(parent)
         self.params = params
         self.setMouseTracking(True)
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
     def mousePressEvent(self, e):
         print(self.params['note'])
@@ -68,16 +68,18 @@ class Key(QWidget):
         pass
 
 class WhiteKey(Key):
-    def __init__(self, params, parent=None):
-        super().__init__(params, parent)
-        self.setStyleSheet(
-            "background-color: white; border: 1px solid #c8cbd0; border-top: 0;"
-        )
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), QColor("white"))
+        painter.setPen(QPen(QColor("#c8cbd0"), 1))
+        painter.drawLine(0, 0, 0, self.height() - 1)
+        painter.drawLine(self.width() - 1, 0, self.width() - 1, self.height() - 1)
+        painter.drawLine(0, self.height() - 1, self.width() - 1, self.height() - 1)
 
 class BlackKey(Key):
-    def __init__(self, params, parent=None):
-        super().__init__(params, parent)
-        self.setStyleSheet(
-            "background-color: #17191c; border: 1px solid #050607;"
-            "border-bottom-left-radius: 3px; border-bottom-right-radius: 3px;"
-        )
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor("#050607"), 1))
+        painter.setBrush(QColor("#17191c"))
+        painter.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 1, 1)
