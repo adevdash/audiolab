@@ -1,6 +1,6 @@
-from PyQt6.QtCore import QSize
-from PyQt6.QtWidgets import QWidget, QHBoxLayout
-from PyQt6.QtGui import QPalette, QColor
+from PySide6.QtCore import QSize
+from PySide6.QtWidgets import QWidget, QHBoxLayout
+from PySide6.QtGui import QPalette, QColor
 import audio.tuning
 
 defaultKeyMapping = []
