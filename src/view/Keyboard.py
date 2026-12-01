@@ -1,6 +1,7 @@
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QWidget
 import audio.tuning
+import globals
 
 defaultKeyMapping = []
 cIdx = audio.tuning.scale.index('C')
@@ -67,6 +68,7 @@ class Key(QWidget):
         self.setStyleSheet(
             f"background-color: {pressed_color}"
         )
+        globals.keyboard_note = self.params["note"]
 
     def mouseReleaseEvent(self, e):
         print("off")
@@ -74,6 +76,7 @@ class Key(QWidget):
         self.setStyleSheet(
             f"background-color: {self.color}"
         )
+        globals.keyboard_note = None
 
     def mouseMoveEvent(self, e):
         pass
