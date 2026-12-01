@@ -14,6 +14,7 @@ from matplotlib.figure import Figure
 
 import globals
 from view.Buttons import PlayPause, PowerButton, Device
+from view.Keyboard import Keyboard
 from audio.source import AudioSource
 from audio.components import Mixer, Speaker
 from view.visualizers import WaveformVisualizer
@@ -102,6 +103,7 @@ class MainWindow(Application):
         layout3.addWidget(PowerButton(self.audioSource1))
         layout3.addWidget(self.button)
         layout3.addWidget(self.canvas)
+        layout3.addWidget(Keyboard())
 
         layout1.addLayout(layout3)
 
