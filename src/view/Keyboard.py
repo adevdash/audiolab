@@ -68,7 +68,7 @@ class Key(QWidget):
         self.setStyleSheet(
             f"background-color: {pressed_color}"
         )
-        globals.keyboard_note = self.params["note"]
+        globals.keyboard_note.append(self.params["note"])
 
     def mouseReleaseEvent(self, e):
         print("off")
@@ -76,7 +76,7 @@ class Key(QWidget):
         self.setStyleSheet(
             f"background-color: {self.color}"
         )
-        globals.keyboard_note = None
+        globals.keyboard_note.remove(self.params["note"])
 
     def mouseMoveEvent(self, e):
         pass
