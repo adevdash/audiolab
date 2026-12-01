@@ -13,7 +13,7 @@ from matplotlib.backends.qt_compat import QtWidgets
 from matplotlib.figure import Figure
 
 import globals
-from view.Buttons import PlayPause, PowerButton, Device
+from view.Buttons import PlayPause, PowerButton, Device, VDevicePanel
 from view.Keyboard import Keyboard
 from audio.source import AudioSource
 from audio.components import Mixer, Speaker
@@ -98,7 +98,7 @@ class MainWindow(Application):
 
         layout1.addLayout(layout2)
 
-        layout1.addWidget(Color("green"))
+        layout1.addWidget(VDevicePanel(self))
 
         layout3.addWidget(PowerButton(self.audioSource1))
         layout3.addWidget(self.button)
