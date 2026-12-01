@@ -69,3 +69,58 @@ class PlayPause(QPushButton):
             self.threadpool.start(AudioProcess(self, .1))
         else:
             self.setText("Play")
+class Device(QWidget):
+    def __init__(self, device, app):
+        super().__init__()
+
+        self.layout = QVBoxLayout()
+        self.app = app
+
+        self.device = device
+
+        row1 = QHBoxLayout()
+        row1.addWidget(QLabel(device.name))
+        closeButton = QPushButton("X")
+        closeButton.clicked.connect(self.removeDevice)
+        row1.addWidget(closeButton)
+        self.layout.addLayout(row1)
+
+        row2 = QHBoxLayout()
+        row2.addWidget(PowerButton(device))
+        self.deviceList = QComboBox()
+        row2.addWidget(self.deviceList)
+
+        self.layout.addLayout(row2)
+        
+        self.setLayout(self.layout)
+
+    def updateDeviceList(self):
+        self.deviceList.clear()
+        self.deviceList.addItems([None] + [d.name for d in self.app.allDevices if d and d != self])
+
+    def removeDevice(self):
+        self.setParent(None)
+        self.app.removeDevice(self)
+
+    @property
+    def name(self):
+        return self.device.name
+class VDevicePanel(QWidget):
+    def __init__(self, app):
+        super().__init__()
+        self.app = app
+        self.allDevices = app.allDevices
+        self.devices = []
+
+        self.layout = QVBoxLayout()
+
+        self.addDeviceButton = QPushButton("+")
+        self.addDeviceButton.clicked.connect(self.addDevice)
+
+        self.layout.addWidget(self.addDeviceButton)
+        self.setLayout(self.layout)
+
+    def addDevice(self):
+        newDevice = self.app.createDevice()
+        self.layout.addWidget(newDevice)
+        self.devices.append(newDevice)
