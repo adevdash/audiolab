@@ -1,7 +1,7 @@
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QPushButton, QWidget, QHBoxLayout,
-    QVBoxLayout, QLabel,
+    QVBoxLayout, QLabel, QStackedLayout,
     QComboBox)
 from PySide6.QtGui import QAction, QColor, QPalette
 
@@ -91,8 +91,18 @@ class Device(QWidget):
         row2.addWidget(self.deviceList)
 
         self.layout.addLayout(row2)
+
+        self.row3 = QHBoxLayout()
+        self.row3.addWidget(QLabel("FREQ SOURCE:"))
+        self.freqSourceList = QComboBox()
+        self.freqSourceList.addItems(globals.FREQUENCY_SOURCE_TYPES)
+        self.freqSourceList.currentIndexChanged.connect(self.changeFreqSource)
+        self.row3.addWidget(self.freqSourceList)
+        self.freqSourceSelect = FreqSourceSelect()
+        self.layout.addLayout(self.row3)
         
         self.setLayout(self.layout)
+        self.setFixedSize(QSize(200, 100))
 
     def updateDeviceList(self):
         self.deviceList.clear()
@@ -101,6 +111,12 @@ class Device(QWidget):
     def removeDevice(self):
         self.setParent(None)
         self.app.removeDevice(self)
+
+    def changeFreqSource(self, idx):
+        sourceType = globals.FREQUENCY_SOURCE_TYPES[idx]
+        self.device.freq_source = sourceType.casefold()
+        if sourceType == "Keyboard":
+            pass
 
     @property
     def name(self):
@@ -124,3 +140,22 @@ class VDevicePanel(QWidget):
         newDevice = self.app.createDevice()
         self.layout.addWidget(newDevice)
         self.devices.append(newDevice)
+
+class FreqSourceSelect(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.freq = None
+        self.sourceDevice = None
+
+        #self.row3.addWidget(QLabel("Frequency source"))
+        self.freqSourceList = QComboBox()
+        self.freqSourceList.addItems(globals.FREQUENCY_SOURCE_TYPES)
+        self.freqSourceList.currentIndexChanged.connect(self.changeFreqSource)
+        self.layout = QStackedLayout()
+        self.setLayout(self.layout)
+
+    def changeFreqSource(self, idx):
+        self.layout.setCurrentIndex(idx)
+        self.emit()
+
