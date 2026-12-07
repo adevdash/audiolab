@@ -24,6 +24,7 @@ class MainWindow(Application):
 
         self.devicePanel = VDevicePanel(self)
         self.setCentralWidget(self.devicePanel)
+        self.setFixedSize(QSize(1000, 750))
 
 app = QApplication(sys.argv)
 window = MainWindow()

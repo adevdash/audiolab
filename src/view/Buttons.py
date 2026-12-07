@@ -2,7 +2,7 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QPushButton, QWidget, QHBoxLayout,
     QVBoxLayout, QLabel, QStackedLayout,
-    QComboBox)
+    QComboBox, QTextEdit)
 from PySide6.QtGui import QAction, QColor, QPalette
 
 import sounddevice as sd
@@ -73,36 +73,29 @@ class Device(QWidget):
     def __init__(self, device, app):
         super().__init__()
 
-        self.layout = QVBoxLayout()
         self.app = app
-
         self.device = device
 
+        self.layout = QVBoxLayout()
+        self.setLayout(self.layout)
+
         row1 = QHBoxLayout()
+        self.layout.addLayout(row1)
         row1.addWidget(QLabel(device.name))
         closeButton = QPushButton("X")
         closeButton.clicked.connect(self.removeDevice)
         row1.addWidget(closeButton)
-        self.layout.addLayout(row1)
 
         row2 = QHBoxLayout()
+        self.layout.addLayout(row2)
         row2.addWidget(PowerButton(device))
         self.deviceList = QComboBox()
         row2.addWidget(self.deviceList)
 
-        self.layout.addLayout(row2)
-
-        self.row3 = QHBoxLayout()
-        self.row3.addWidget(QLabel("FREQ SOURCE:"))
-        self.freqSourceList = QComboBox()
-        self.freqSourceList.addItems(globals.FREQUENCY_SOURCE_TYPES)
-        self.freqSourceList.currentIndexChanged.connect(self.changeFreqSource)
-        self.row3.addWidget(self.freqSourceList)
         self.freqSourceSelect = FreqSourceSelect()
-        self.layout.addLayout(self.row3)
+        self.layout.addWidget(self.freqSourceSelect)
         
-        self.setLayout(self.layout)
-        self.setFixedSize(QSize(200, 100))
+        self.setMinimumSize(QSize(200, 100))
 
     def updateDeviceList(self):
         self.deviceList.clear()
@@ -142,18 +135,50 @@ class VDevicePanel(QWidget):
         self.devices.append(newDevice)
 
 class FreqSourceSelect(QWidget):
+
     def __init__(self):
         super().__init__()
 
         self.freq = None
         self.sourceDevice = None
 
+        self.setMinimumSize(QSize(100, 200))
+        self.layout = QVBoxLayout()
+        self.setLayout(self.layout)
+
         #self.row3.addWidget(QLabel("Frequency source"))
         self.freqSourceList = QComboBox()
         self.freqSourceList.addItems(globals.FREQUENCY_SOURCE_TYPES)
         self.freqSourceList.currentIndexChanged.connect(self.changeFreqSource)
-        self.layout = QStackedLayout()
-        self.setLayout(self.layout)
+        self.layout.addWidget(self.freqSourceList)
+
+        self.contentLayout = QStackedLayout()
+        self.layout.addLayout(self.contentLayout)
+
+        # Keyboard cent adjustment
+        # TODO
+        self.contentLayout.addWidget(QLabel("Keyboard layer"))
+
+        # Device select
+        # TODO
+        self.deviceSelect = QComboBox()
+        self.contentLayout.addWidget(self.deviceSelect)
+
+        # Constant frequency textbox
+        self.constantLayerLayout = QHBoxLayout()
+        self.constantLayerLayout.addWidget(QLabel("Frequency (Hz): "))
+        self.frequencyTextBox = QTextEdit()
+        self.constantLayerLayout.addWidget(self.frequencyTextBox)
+        self.constantLayer = QWidget()
+        self.constantLayer.setLayout(self.constantLayerLayout)
+        self.contentLayout.addWidget(self.constantLayer)
+        
 
     def changeFreqSource(self, idx):
-        self.layout.setCurrentIndex(idx)
+        self.contentLayout.setCurrentIndex(idx)
+        if idx == 0: # Keyboard cent adjustment
+            self.setFixedHeight(200)
+        elif idx == 1: # Device select
+            self.setFixedHeight(200)
+        elif idx == 2: # Constant frequency
+            self.setFixedHeight(200)
