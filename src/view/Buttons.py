@@ -2,7 +2,7 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QPushButton, QWidget, QHBoxLayout,
     QVBoxLayout, QLabel, QStackedLayout,
-    QComboBox, QTextEdit)
+    QComboBox)
 from PySide6.QtGui import QAction, QColor, QPalette
 
 import sounddevice as sd
@@ -98,7 +98,7 @@ class Device(QWidget):
         self.freqSourceList.addItems(globals.FREQUENCY_SOURCE_TYPES)
         self.freqSourceList.currentIndexChanged.connect(self.changeFreqSource)
         self.row3.addWidget(self.freqSourceList)
-        self._FreqSourceSelect = _FreqSourceSelect(self.app)
+        self.freqSourceSelect = FreqSourceSelect()
         self.layout.addLayout(self.row3)
         
         self.setLayout(self.layout)
@@ -141,14 +141,12 @@ class VDevicePanel(QWidget):
         self.layout.addWidget(newDevice)
         self.devices.append(newDevice)
 
-class _FreqSourceSelect(QWidget):
-    def __init__(self, app):
+class FreqSourceSelect(QWidget):
+    def __init__(self):
         super().__init__()
 
         self.freq = None
         self.sourceDevice = None
-
-        self.app = app
 
         #self.row3.addWidget(QLabel("Frequency source"))
         self.freqSourceList = QComboBox()
@@ -157,17 +155,7 @@ class _FreqSourceSelect(QWidget):
         self.layout = QStackedLayout()
         self.setLayout(self.layout)
 
-        # Keyboard layer
-
-
-        # Device layer
-        self.deviceSelect = QComboBox()
-        self.deviceSelect.addItems(self.app.allDevices)
-
-        # Constant layer
-        self.constFreqTextBox = QTextEdit()
-        self.layout.addWidget(self.constFreqTextBox)
-
     def changeFreqSource(self, idx):
         self.layout.setCurrentIndex(idx)
         self.emit()
+
