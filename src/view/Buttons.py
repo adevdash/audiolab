@@ -157,5 +157,3 @@ class FreqSourceSelect(QWidget):
 
     def changeFreqSource(self, idx):
         self.layout.setCurrentIndex(idx)
-        self.emit()
-
