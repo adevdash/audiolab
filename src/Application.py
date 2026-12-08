@@ -165,6 +165,3 @@ class AppSidebar(QWidget):
 
 if __name__ == '__main__':
     pass
-
-# Your application won't reach here until you exit and the event
-# loop has stopped.
