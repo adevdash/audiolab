@@ -2,7 +2,7 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QAction, QColor, QPalette
 from PySide6 import QtGui
 from PySide6.QtWidgets import QApplication, QWidget, QMainWindow, \
-    QPushButton, QLabel, QLineEdit, QVBoxLayout, QMenu, QHBoxLayout, QComboBox
+    QPushButton, QLabel, QLineEdit, QVBoxLayout, QMenu, QHBoxLayout, QComboBox, QSizePolicy
 import sys
 import random
 import numpy as np
@@ -130,6 +130,38 @@ class MainWindow(Application):
         ax.plot(data, '*-')
         # refresh canvas
         self.canvas.draw()
+
+class AppSidebar(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.layout = QVBoxLayout()
+        self.setLayout(self.layout)
+
+        self.setSizePolicy(
+            QSizePolicy.Policy.Fixed,
+            QSizePolicy.Policy.Minimum
+        )
+
+        self.device = None
+
+        # Device controls
+        self.layout.addWidget(QLabel("Device controls placeholder"))
+
+        # Time-domain visualizer
+        self.layout.addWidget(QLabel("Time-domain visualizer placeholder"))
+
+        # Real-time frequency-domain visualizer
+        self.layout.addWidget(QLabel("Frequency-domain visualizer placeholder"))
+
+        # Waterfall visualizer
+        self.layout.addWidget(QLabel("Waterfall visualizer"))
+
+    def setDevice(self, device):
+        pass
+
+    def sizeHint(self):
+        return QSize(200, 400)
 
 if __name__ == '__main__':
     pass
