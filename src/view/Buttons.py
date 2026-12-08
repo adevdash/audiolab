@@ -136,6 +136,7 @@ class VDevicePanel(QWidget):
 
 class FreqSourceSelect(QWidget):
 
+
     def __init__(self, app):
         super().__init__()
 
@@ -147,12 +148,11 @@ class FreqSourceSelect(QWidget):
             QSizePolicy.Policy.MinimumExpanding,
             QSizePolicy.Policy.MinimumExpanding,
         )
-        self.layout = QVBoxLayout()
+        self.layout = QHBoxLayout()
         self.setLayout(self.layout)
 
-        #self.row3.addWidget(QLabel("Frequency source"))
         self.freqSourceList = QComboBox()
-        self.freqSourceList.addItems(globals.FREQUENCY_SOURCE_TYPES)
+        self.freqSourceList.addItems(["Keyboard", "Constant frequency"] + self.app.getDeviceNames())
         self.freqSourceList.currentIndexChanged.connect(self.changeFreqSource)
         self.layout.addWidget(self.freqSourceList)
 

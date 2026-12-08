@@ -31,7 +31,7 @@ class Color(QWidget):
 class Application(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.allDevices = [None]
+        self.allDevices = []
         self.deviceCounter = 1
 
     def createDevice(self):
@@ -50,6 +50,9 @@ class Application(QMainWindow):
         for d in self.allDevices:
             if d:
                 d.updateDeviceList()
+
+    def getDeviceNames(self):
+        return [x.name for x in self.allDevices]
 
 
 # Subclass QMainWindow to customize your application's main window
