@@ -92,7 +92,7 @@ class Device(QWidget):
         self.deviceList = QComboBox()
         row2.addWidget(self.deviceList)
 
-        self.freqSourceSelect = FreqSourceSelect()
+        self.freqSourceSelect = FreqSourceSelect(self.app)
         self.layout.addWidget(self.freqSourceSelect)
         
         self.setMinimumSize(QSize(200, 100))
@@ -136,11 +136,12 @@ class VDevicePanel(QWidget):
 
 class FreqSourceSelect(QWidget):
 
-    def __init__(self):
+    def __init__(self, app):
         super().__init__()
 
         self.freq = None
         self.sourceDevice = None
+        self.app = app
 
         self.setSizePolicy(
             QSizePolicy.Policy.MinimumExpanding,
