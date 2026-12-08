@@ -2,7 +2,7 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QPushButton, QWidget, QHBoxLayout,
     QVBoxLayout, QLabel, QStackedLayout,
-    QComboBox, QTextEdit)
+    QComboBox, QTextEdit, QSizePolicy)
 from PySide6.QtGui import QAction, QColor, QPalette
 
 import sounddevice as sd
@@ -142,7 +142,10 @@ class FreqSourceSelect(QWidget):
         self.freq = None
         self.sourceDevice = None
 
-        self.setMinimumSize(QSize(100, 200))
+        self.setSizePolicy(
+            QSizePolicy.Policy.MinimumExpanding,
+            QSizePolicy.Policy.MinimumExpanding,
+        )
         self.layout = QVBoxLayout()
         self.setLayout(self.layout)
 
@@ -176,9 +179,6 @@ class FreqSourceSelect(QWidget):
 
     def changeFreqSource(self, idx):
         self.contentLayout.setCurrentIndex(idx)
-        if idx == 0: # Keyboard cent adjustment
-            self.setFixedHeight(200)
-        elif idx == 1: # Device select
-            self.setFixedHeight(200)
-        elif idx == 2: # Constant frequency
-            self.setFixedHeight(200)
+
+    def sizeHint(self):
+        return QSize(200, 100)

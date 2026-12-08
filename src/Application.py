@@ -110,7 +110,7 @@ class MainWindow(Application):
         container = QWidget()
         container.setLayout(layout1)
         self.setCentralWidget(container)
-        self.setFixedSize(QSize(2000, 1500))
+        self.setMinimumSize(QSize(800, 600))
 
     def contextMenuEvent(self, e):
         context = QMenu(self)
