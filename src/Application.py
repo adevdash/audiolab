@@ -12,6 +12,8 @@ from matplotlib.backends.backend_qtagg import NavigationToolbar2QT as Navigation
 from matplotlib.backends.qt_compat import QtWidgets
 from matplotlib.figure import Figure
 
+import sounddevice as sd
+
 import globals
 from view.Buttons import PlayPause, PowerButton, Device, VDevicePanel
 from view.Keyboard import Keyboard
@@ -73,7 +75,7 @@ class MainWindow(Application):
         self.audioSource1 = AudioSource("SIN", 440)
         self.audioSource2 = AudioSource("SIN", 480)
         self.mixer = Mixer([self.audioSource1, self.audioSource2])
-        self.speaker = Speaker(self.mixer)
+        self.speaker = Speaker(self.mixer, self)
 
         # this is the Canvas Widget that displays the `figure`
         # it takes the `figure` instance as a parameter to __init__
@@ -101,7 +103,10 @@ class MainWindow(Application):
 
         layout1.addLayout(layout2)
 
-        layout1.addWidget(VDevicePanel(self))
+        devicePanel = VDevicePanel(self)
+        layout1.addWidget(devicePanel)
+        devicePanel.addDevice()
+        self.mixer.addInput(self.allDevices[0].device)
 
         layout3.addWidget(PowerButton(self.audioSource1))
         layout3.addWidget(self.button)

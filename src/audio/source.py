@@ -13,6 +13,7 @@ class AudioSource(Playable):
         self.samples_sent = 0
         self.phase = 0
         self.f = 440
+        self.buffer = np.empty(0)
 
     @property
     def f(self):
@@ -34,7 +35,8 @@ class AudioSource(Playable):
             pass
         self.samples_sent += nSamp
         self.phase += np.modf(nSamp/self._smp_per_period)[0]
-        return self.A * np.tile(x, (nCh, 1)).T
+        self.buffer = self.A * np.tile(x, (nCh, 1)).T
+        return self.buffer
 
     def reset(self):
         self.samples_sent = 0
