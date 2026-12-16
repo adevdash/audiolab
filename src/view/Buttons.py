@@ -93,7 +93,6 @@ class Device(QWidget):
         row2.addWidget(self.deviceList)
 
         self.freqSourceSelect = FreqSourceSelect(self.app)
-        self.freqSourceSelect = FreqSourceSelect(self.app)
         self.layout.addWidget(self.freqSourceSelect)
         
         self.setMinimumSize(QSize(200, 100))
@@ -136,15 +135,12 @@ class VDevicePanel(QWidget):
         self.devices.append(newDevice)
 
 class FreqSourceSelect(QWidget):
-
-
     def __init__(self, app):
         super().__init__()
 
         self.app = app
         self.freq = None
         self.sourceDevice = None
-        self.app = app
 
         self.setSizePolicy(
             QSizePolicy.Policy.MinimumExpanding,
@@ -154,7 +150,7 @@ class FreqSourceSelect(QWidget):
         self.setLayout(self.layout)
 
         self.freqSourceList = QComboBox()
-        self.freqSourceList.addItems(["Keyboard", "Constant frequency"] + self.app.getDeviceNames())
+        self.freqSourceList.addItems(globals.FREQUENCY_SOURCE_TYPES)
         self.freqSourceList.currentIndexChanged.connect(self.changeFreqSource)
         self.layout.addWidget(self.freqSourceList)
 
@@ -183,13 +179,7 @@ class FreqSourceSelect(QWidget):
 
     def changeFreqSource(self, idx):
         self.contentLayout.setCurrentIndex(idx)
-        if idx == 0:
-            freq_source = 'keyboard'
-        elif idx == 1:
-            freq_source = 'constant'
-        else:
-            print("not implemented")
-        self.parent().device.freq_source = freq_source
+        self.parent().device.freq_source = globals.FREQUENCY_SOURCE_TYPES[idx].lower()
 
     def sizeHint(self):
         return QSize(200, 100)

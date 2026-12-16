@@ -4,7 +4,7 @@ import sounddevice as sd
 import sys
 from audio.components import Playable
 class AudioSource(Playable):
-    def __init__(self, source_type = "SIN", freq_source = "const", name = "OWEJIFJO"):
+    def __init__(self, source_type = "SIN", freq_source = "keyboard", name = "OWEJIFJO"):
         super().__init__()
         self.name = name
         self.source_type = source_type
