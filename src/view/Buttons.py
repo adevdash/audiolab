@@ -93,6 +93,7 @@ class Device(QWidget):
         row2.addWidget(self.deviceList)
 
         self.freqSourceSelect = FreqSourceSelect(self.app)
+        self.freqSourceSelect = FreqSourceSelect(self.app)
         self.layout.addWidget(self.freqSourceSelect)
         
         self.setMinimumSize(QSize(200, 100))
@@ -140,6 +141,7 @@ class FreqSourceSelect(QWidget):
     def __init__(self, app):
         super().__init__()
 
+        self.app = app
         self.freq = None
         self.sourceDevice = None
         self.app = app
@@ -167,6 +169,7 @@ class FreqSourceSelect(QWidget):
         # TODO
         self.deviceSelect = QComboBox()
         self.contentLayout.addWidget(self.deviceSelect)
+        self.deviceSelect.addItems(self.app.allDevices)
 
         # Constant frequency textbox
         self.constantLayerLayout = QHBoxLayout()
