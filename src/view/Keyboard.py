@@ -9,9 +9,13 @@ cIdx = audio.tuning.scale.index('C')
 for i in range(5):
     for kIdx in range(12):
         k = audio.tuning.scale[(cIdx + kIdx) % 12]
+        if 'A' in k or 'B' in k: # Since we start at C, the A-B will be the following octave
+            note = k + str(i + 2)
+        else:
+            note = k + str(i + 1)
         defaultKeyMapping.append({
             'color': 'B' if '#' in k else 'W',
-            'note': k + str(i + 1)
+            'note': note
         })
 
 pressed_color = "blue"
