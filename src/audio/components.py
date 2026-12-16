@@ -55,7 +55,6 @@ class MixerDevice(object):
         x = np.zeros((nSamp, nCh))
         for input in self.inputs:
             if input.isRunning:
-                print(input.buffer.shape)
                 x_input = input.buffer
                 x += x_input
         self.buffer = x
