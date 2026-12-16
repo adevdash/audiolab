@@ -24,7 +24,6 @@ class AudioSource(Playable):
         self._smp_per_period = globals.Fs/f
 
     def genAudio(self, nSamp, nCh):
-        print(self.freq_source)
         if self.source_type == 'SIN':
             x = np.sin(2*np.pi * self.f * (np.arange(nSamp) + self.samples_sent) / globals.Fs)
         elif self.source_type == 'SAW':
