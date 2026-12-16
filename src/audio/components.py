@@ -6,6 +6,15 @@ from PySide6.QtCore import QRunnable, QThreadPool, QTimer, Slot
 import time
 import traceback
 
+# Decorator for audio callbacks so that they raise sd.CallbackStop when an error is caught
+def gracefulExit(audioCallback):
+    def gracefulCallback(outdata: np.ndarray, frames: int, time: CData, status: sd.CallbackFlags):
+        try:
+            audioCallback(outdata, frames, time, status)
+        except Exception as e:
+            traceback.print_exc()
+            raise sd.CallbackStop()
+    return gracefulCallback
 
 class Playable(object):
     def __init__(self):
@@ -19,6 +28,7 @@ class Playable(object):
     def stop(self):
         self.isRunning = False
 
+    @gracefulExit
     def genAudioCallback(self):
         def audioCallback(outdata: np.ndarray, frames: int, time: CData, status: sd.CallbackFlags) -> None:
             if status:
@@ -84,6 +94,7 @@ class Speaker(Playable):
         self.mixer.addInput(device)
 
     def genAudioCallback(self):
+        @gracefulExit
         def audioCallback(outdata: np.ndarray, frames: int, time: CData, status: sd.CallbackFlags) -> None:
             if status:
                 print(status, file = sys.stderr)
