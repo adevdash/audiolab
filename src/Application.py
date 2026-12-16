@@ -57,6 +57,14 @@ class Application(QMainWindow):
         return [x.name for x in self.allDevices]
 
 
+class DeviceWrapper(object):
+    def __init__(self, x):
+        self.name = x.name
+        self.device = x
+
+    def updateDeviceList(self):
+        pass
+
 # Subclass QMainWindow to customize your application's main window
 class MainWindow(Application):
     def __init__(self):
@@ -74,8 +82,11 @@ class MainWindow(Application):
 
         self.audioSource1 = AudioSource("SIN", 440)
         self.audioSource2 = AudioSource("SIN", 480)
+        audioSourceDevices = [DeviceWrapper(self.audioSource1), DeviceWrapper(self.audioSource2)]
+        self.allDevices += audioSourceDevices
         self.mixer = Mixer([self.audioSource1, self.audioSource2])
-        self.speaker = Speaker(self.mixer, self)
+        self.allDevices.append(self.mixer)
+        self.speaker = Speaker(self.mixer.device, self)
 
         # this is the Canvas Widget that displays the `figure`
         # it takes the `figure` instance as a parameter to __init__
@@ -106,7 +117,7 @@ class MainWindow(Application):
         devicePanel = VDevicePanel(self)
         layout1.addWidget(devicePanel)
         devicePanel.addDevice()
-        self.mixer.addInput(self.allDevices[0].device)
+        self.mixer.device.addInput(self.allDevices[-1].device)
 
         layout3.addWidget(PowerButton(self.audioSource1))
         layout3.addWidget(self.button)

@@ -39,14 +39,23 @@ class Playable(object):
         return audioCallback
 
 class Mixer(Playable):
-    def __init__(self, inputs = []):
+    def __init__(self, inputs = [], name = "Mixer"):
+        self.device = MixerDevice(inputs, name)
+        self.name = name
+
+    def updateDeviceList(self):
+        pass
+class MixerDevice(object):
+    def __init__(self, inputs = [], name = "Mixer"):
         self.inputs = inputs
         self.buffer = np.empty(0)
+        self.name = name
 
     def genAudio(self, nSamp: int, nCh: int) -> np.ndarray:
         x = np.zeros((nSamp, nCh))
         for input in self.inputs:
             if input.isRunning:
+                print(input.buffer.shape)
                 x_input = input.buffer
                 x += x_input
         self.buffer = x
