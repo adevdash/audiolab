@@ -183,6 +183,13 @@ class FreqSourceSelect(QWidget):
 
     def changeFreqSource(self, idx):
         self.contentLayout.setCurrentIndex(idx)
+        if idx == 0:
+            freq_source = 'keyboard'
+        elif idx == 1:
+            freq_source = 'constant'
+        else:
+            print("not implemented")
+        self.parent().device.freq_source = freq_source
 
     def sizeHint(self):
         return QSize(200, 100)

@@ -62,6 +62,7 @@ class MixerDevice(object):
 
     def addInput(self, input):
         self.inputs.append(input)
+        print(self.inputs)
 
 
 class AudioProcess(QRunnable):

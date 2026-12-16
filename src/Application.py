@@ -122,7 +122,7 @@ class MainWindow(Application):
         layout3.addWidget(PowerButton(self.audioSource1))
         layout3.addWidget(self.button)
         layout3.addWidget(self.canvas)
-        layout3.addWidget(Keyboard())
+        layout3.addWidget(Keyboard(self))
 
         layout1.addLayout(layout3)
 
