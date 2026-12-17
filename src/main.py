@@ -14,4 +14,7 @@ if __name__ == '__main__':
     window.show()  # IMPORTANT!!!!! Windows are hidden by default.
 
     # Start the event loop.
-    app.exec()
+    try:
+        app.exec()
+    except:
+        pass

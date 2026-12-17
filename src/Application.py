@@ -12,8 +12,10 @@ from matplotlib.backends.backend_qtagg import NavigationToolbar2QT as Navigation
 from matplotlib.backends.qt_compat import QtWidgets
 from matplotlib.figure import Figure
 
+import sounddevice as sd
+
 import globals
-from view.Buttons import PlayPause, PowerButton, Device
+from view.Buttons import PlayPause, PowerButton, Device, VDevicePanel
 from view.Keyboard import Keyboard
 from audio.source import AudioSource
 from audio.components import Mixer, Speaker
@@ -31,7 +33,7 @@ class Color(QWidget):
 class Application(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.allDevices = [None]
+        self.allDevices = []
         self.deviceCounter = 1
 
     def createDevice(self):
@@ -51,6 +53,17 @@ class Application(QMainWindow):
             if d:
                 d.updateDeviceList()
 
+    def getDeviceNames(self):
+        return [x.name for x in self.allDevices]
+
+
+class DeviceWrapper(object):
+    def __init__(self, x):
+        self.name = x.name
+        self.device = x
+
+    def updateDeviceList(self):
+        pass
 
 # Subclass QMainWindow to customize your application's main window
 class MainWindow(Application):
@@ -69,8 +82,11 @@ class MainWindow(Application):
 
         self.audioSource1 = AudioSource("SIN", 440)
         self.audioSource2 = AudioSource("SIN", 480)
+        audioSourceDevices = [DeviceWrapper(self.audioSource1), DeviceWrapper(self.audioSource2)]
+        self.allDevices += audioSourceDevices
         self.mixer = Mixer([self.audioSource1, self.audioSource2])
-        self.speaker = Speaker(self.mixer)
+        self.allDevices.append(self.mixer)
+        self.speaker = Speaker(self.mixer.device, self)
 
         # this is the Canvas Widget that displays the `figure`
         # it takes the `figure` instance as a parameter to __init__
@@ -98,19 +114,22 @@ class MainWindow(Application):
 
         layout1.addLayout(layout2)
 
-        layout1.addWidget(Color("green"))
+        devicePanel = VDevicePanel(self)
+        layout1.addWidget(devicePanel)
+        devicePanel.addDevice()
+        self.mixer.device.addInput(self.allDevices[-1].device)
 
         layout3.addWidget(PowerButton(self.audioSource1))
         layout3.addWidget(self.button)
         layout3.addWidget(self.canvas)
-        layout3.addWidget(Keyboard())
+        layout3.addWidget(Keyboard(self))
 
         layout1.addLayout(layout3)
 
         container = QWidget()
         container.setLayout(layout1)
         self.setCentralWidget(container)
-        self.setMinimumSize(QSize(400, 300))
+        self.setMinimumSize(QSize(800, 600))
 
     def contextMenuEvent(self, e):
         context = QMenu(self)

@@ -1,6 +1,7 @@
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QWidget
 import audio.tuning
+from audio.source import AudioSource
 import globals
 
 defaultKeyMapping = []
@@ -8,19 +9,24 @@ cIdx = audio.tuning.scale.index('C')
 for i in range(5):
     for kIdx in range(12):
         k = audio.tuning.scale[(cIdx + kIdx) % 12]
+        if 'A' in k or 'B' in k: # Since we start at C, the A-B will be the following octave
+            note = k + str(i + 2)
+        else:
+            note = k + str(i + 1)
         defaultKeyMapping.append({
             'color': 'B' if '#' in k else 'W',
-            'note': k + str(i + 1)
+            'note': note
         })
 
 pressed_color = "blue"
 
 class Keyboard(QWidget):
-    def __init__(self, keyMapping = defaultKeyMapping):
+    def __init__(self, app, keyMapping = defaultKeyMapping):
         super().__init__()
         self.keys = []
         self.whiteKeys = []
         self.blackKeys = []
+        self.app = app
         for k in keyMapping:
             key = WhiteKey(k, self) if k["color"] == 'W' else BlackKey(k, self)
             self.keys.append(key)
@@ -69,6 +75,10 @@ class Key(QWidget):
             f"background-color: {pressed_color}"
         )
         globals.keyboard_note.append(self.params["note"])
+        for d in self.parent().app.allDevices:
+            if isinstance(d.device, AudioSource) and d.device.freq_source == 'keyboard':
+                d.device.f = audio.tuning.equalTemperament(self.params["note"])
+                d.device.isRunning = True
 
     def mouseReleaseEvent(self, e):
         print("off")
@@ -77,6 +87,9 @@ class Key(QWidget):
             f"background-color: {self.color}"
         )
         globals.keyboard_note.remove(self.params["note"])
+        for d in self.parent().app.allDevices:
+            if isinstance(d.device, AudioSource) and d.device.freq_source == 'keyboard':
+                d.device.isRunning = False
 
     def mouseMoveEvent(self, e):
         pass
