@@ -76,58 +76,68 @@ class MainWindow(Application):
         self.label.setMouseTracking(True)
 
 
-        layout1 = QHBoxLayout()
-        layout2 = QVBoxLayout()
-        layout3 = QVBoxLayout()
+        self.mainLayout = QHBoxLayout()
+        self.setLayout(self.mainLayout)
 
-        self.audioSource1 = AudioSource("SIN", 440)
-        self.audioSource2 = AudioSource("SIN", 480)
-        audioSourceDevices = [DeviceWrapper(self.audioSource1), DeviceWrapper(self.audioSource2)]
-        self.allDevices += audioSourceDevices
-        self.mixer = Mixer([self.audioSource1, self.audioSource2])
-        self.allDevices.append(self.mixer)
-        self.speaker = Speaker(self.mixer.device, self)
+        self.leftSidebar = DeviceSidebar(self)
+        self.mainLayout.addWidget(self.leftSidebar)
+        self.centerLayout = QVBoxLayout()
+        self.mainLayout.addLayout(self.centerLayout)
+        self.canvas = Canvas(self)
+        self.keyboard = Keyboard(self)
+        self.centerLayout.addWidget(self.canvas)
+        self.centerLayout.addWidget(self.keyboard)
+        self.rightSidebar = GlobalsSidebar(self)
+        self.mainLayout.addWidget(self.rightSidebar)
 
-        # this is the Canvas Widget that displays the `figure`
-        # it takes the `figure` instance as a parameter to __init__
-        self.canvas = WaveformVisualizer()
-        # Just some button connected to `plot` method
-        self.button = QPushButton('Plot')
-        self.button.clicked.connect(self.canvas.plot)
+        # self.audioSource1 = AudioSource("SIN", 440)
+        # self.audioSource2 = AudioSource("SIN", 480)
+        # audioSourceDevices = [DeviceWrapper(self.audioSource1), DeviceWrapper(self.audioSource2)]
+        # self.allDevices += audioSourceDevices
+        # self.mixer = Mixer([self.audioSource1, self.audioSource2])
+        # self.allDevices.append(self.mixer)
+        # self.speaker = Speaker(self.mixer.device, self)
 
-        # set the layout
-        # layout = QtGui.QVBoxLayout()
-        # layout.addWidget(self.toolbar)
-        # layout.addWidget(self.canvas)
-        # layout.addWidget(self.button)
-        # self.setLayout(layout)
+        # # this is the Canvas Widget that displays the `figure`
+        # # it takes the `figure` instance as a parameter to __init__
+        # self.canvas = WaveformVisualizer()
+        # # Just some button connected to `plot` method
+        # self.button = QPushButton('Plot')
+        # self.button.clicked.connect(self.canvas.plot)
 
-        layout2.addWidget(QLabel("440 Hz"))
-        layout2.addWidget(PowerButton(self.audioSource1))
-        layout2.addWidget(QLabel("480 Hz"))
-        layout2.addWidget(PowerButton(self.audioSource2))
-        layout2.addWidget(QLabel("Mixer"))
-        layout2.addWidget(PowerButton(self.mixer))
-        layout2.addWidget(QLabel("Speaker"))
-        layout2.addWidget(PowerButton(self.speaker))
-        layout2.addWidget(Color("purple"))
+        # # set the layout
+        # # layout = QtGui.QVBoxLayout()
+        # # layout.addWidget(self.toolbar)
+        # # layout.addWidget(self.canvas)
+        # # layout.addWidget(self.button)
+        # # self.setLayout(layout)
 
-        layout1.addLayout(layout2)
+        # layout2.addWidget(QLabel("440 Hz"))
+        # layout2.addWidget(PowerButton(self.audioSource1))
+        # layout2.addWidget(QLabel("480 Hz"))
+        # layout2.addWidget(PowerButton(self.audioSource2))
+        # layout2.addWidget(QLabel("Mixer"))
+        # layout2.addWidget(PowerButton(self.mixer))
+        # layout2.addWidget(QLabel("Speaker"))
+        # layout2.addWidget(PowerButton(self.speaker))
+        # layout2.addWidget(Color("purple"))
 
-        devicePanel = VDevicePanel(self)
-        layout1.addWidget(devicePanel)
-        devicePanel.addDevice()
-        self.mixer.device.addInput(self.allDevices[-1].device)
+        # layout1.addLayout(layout2)
 
-        layout3.addWidget(PowerButton(self.audioSource1))
-        layout3.addWidget(self.button)
-        layout3.addWidget(self.canvas)
-        layout3.addWidget(Keyboard(self))
+        # devicePanel = VDevicePanel(self)
+        # layout1.addWidget(devicePanel)
+        # devicePanel.addDevice()
+        # self.mixer.device.addInput(self.allDevices[-1].device)
 
-        layout1.addLayout(layout3)
+        # layout3.addWidget(PowerButton(self.audioSource1))
+        # layout3.addWidget(self.button)
+        # layout3.addWidget(self.canvas)
+        # layout3.addWidget(Keyboard(self))
+
+        # layout1.addLayout(layout3)
 
         container = QWidget()
-        container.setLayout(layout1)
+        container.setLayout(self.mainLayout)
         self.setCentralWidget(container)
         self.setMinimumSize(QSize(800, 600))
 
@@ -150,12 +160,14 @@ class MainWindow(Application):
         # refresh canvas
         self.canvas.draw()
 
-class AppSidebar(QWidget):
-    def __init__(self):
+class DeviceSidebar(QWidget):
+    def __init__(self, app):
         super().__init__()
 
         self.layout = QVBoxLayout()
         self.setLayout(self.layout)
+
+        self.app = app
 
         self.setSizePolicy(
             QSizePolicy.Policy.Fixed,
@@ -181,6 +193,39 @@ class AppSidebar(QWidget):
 
     def sizeHint(self):
         return QSize(200, 400)
+
+class GlobalsSidebar(QWidget):
+    def __init__(self, app):
+        super().__init__()
+
+        self.layout = QVBoxLayout()
+        self.setLayout(self.layout)
+
+        self.app = app
+
+        self.setSizePolicy(
+            QSizePolicy.Policy.Fixed,
+            QSizePolicy.Policy.Minimum
+        )
+
+        self.device = None
+
+        # Device controls
+        self.layout.addWidget(QLabel("Device controls placeholder"))
+
+        # Time-domain visualizer
+        self.layout.addWidget(QLabel("Time-domain visualizer placeholder"))
+
+        # Real-time frequency-domain visualizer
+        self.layout.addWidget(QLabel("Frequency-domain visualizer placeholder"))
+
+        # Waterfall visualizer
+        self.layout.addWidget(QLabel("Waterfall visualizer"))
+
+class Canvas(QWidget):
+    def __init__(self, app):
+        super().__init__()
+        self.app = app
 
 if __name__ == '__main__':
     pass
