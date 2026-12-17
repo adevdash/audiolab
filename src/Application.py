@@ -18,7 +18,7 @@ import globals
 from view.Buttons import PlayPause, PowerButton, Device, VDevicePanel
 from view.Keyboard import Keyboard
 from audio.source import AudioSource
-from audio.components import Mixer, Speaker
+from audio.components import Mixer, Speaker, SpeakerWidget
 from view.visualizers import WaveformVisualizer
 
 class Color(QWidget):
@@ -198,8 +198,8 @@ class GlobalsSidebar(QWidget):
     def __init__(self, app):
         super().__init__()
 
-        self.layout = QVBoxLayout()
-        self.setLayout(self.layout)
+        self.sidebarLayout = QVBoxLayout()
+        self.setLayout(self.sidebarLayout)
 
         self.app = app
 
@@ -211,16 +211,17 @@ class GlobalsSidebar(QWidget):
         self.device = None
 
         # Device controls
-        self.layout.addWidget(QLabel("Device controls placeholder"))
+        self.speaker = SpeakerWidget(self.app)
+        self.sidebarLayout.addWidget(self.speaker)
 
         # Time-domain visualizer
-        self.layout.addWidget(QLabel("Time-domain visualizer placeholder"))
+        self.sidebarLayout.addWidget(QLabel("Global 2"))
 
         # Real-time frequency-domain visualizer
-        self.layout.addWidget(QLabel("Frequency-domain visualizer placeholder"))
+        self.sidebarLayout.addWidget(QLabel("Global 3"))
 
         # Waterfall visualizer
-        self.layout.addWidget(QLabel("Waterfall visualizer"))
+        self.sidebarLayout.addWidget(QLabel("Global 4"))
 
 class Canvas(QWidget):
     def __init__(self, app):
@@ -256,7 +257,6 @@ class Canvas(QWidget):
         deviceIdx = self.allDevices.index(device)
         del self.allDevices[deviceIdx]
         self.app.updateDeviceLists()
-
 
 class DeviceAdder(QPushButton):
     def __init__(self, app, parent):

@@ -3,6 +3,8 @@ import sounddevice as sd
 import globals
 import sys
 from PySide6.QtCore import QRunnable, QThreadPool, QTimer, Slot
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton
+from view.Buttons import PowerButton
 import time
 import traceback
 from audio.source import AudioSource
@@ -117,3 +119,15 @@ class Speaker(Playable):
             outdata[:] = self.input.buffer
 
         return audioCallback
+
+class SpeakerWidget(QWidget):
+    def __init__(self, app):
+        super().__init__()
+        self.app = app
+        self.speaker = Speaker(None, self.app)
+
+        layout = QVBoxLayout()
+        layout.addWidget(QLabel("Speaker"))
+        self.powerButton = PowerButton(self.speaker)
+        layout.addWidget(self.powerButton)
+        self.setLayout(layout)
