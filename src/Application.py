@@ -226,6 +226,28 @@ class Canvas(QWidget):
     def __init__(self, app):
         super().__init__()
         self.app = app
+        self.deviceOffsets = []
+        self.deviceAdder = DeviceAdder(app, self)
+        # self.setMinimumSize(QSize(280, 100))
+
+    def resizeEvent(self, event):
+        w, h = self.width(), self.height()
+        print((w, h))
+        for d in self.app.allDevices:
+            pass
+        self.deviceAdder.setGeometry(w - 50, 10, 40, 40)
+
+        super().resizeEvent(event)
+
+class DeviceAdder(QPushButton):
+    def __init__(self, app, parent):
+        super().__init__(parent)
+
+        self.setFixedSize(QSize(40, 40))
+        self.setText("+")
+
+        self.clicked.connect(app.createDevice)
+
 
 if __name__ == '__main__':
     pass
