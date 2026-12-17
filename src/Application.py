@@ -227,17 +227,36 @@ class Canvas(QWidget):
         super().__init__()
         self.app = app
         self.deviceOffsets = []
+        self.allDevices = []
         self.deviceAdder = DeviceAdder(app, self)
-        # self.setMinimumSize(QSize(280, 100))
+        self.deviceOffset = [0, 0]
+        self.deviceCounter = 0
 
     def resizeEvent(self, event):
         w, h = self.width(), self.height()
-        print((w, h))
-        for d in self.app.allDevices:
-            pass
-        self.deviceAdder.setGeometry(w - 50, 10, 40, 40)
+        for d in self.allDevices:
+            d.setGeometry(
+                w//2 - d.width(), h//2 - d.height(),
+                d.width(), d.height()
+            )
+        self.deviceAdder.setGeometry(
+            w - 10 - self.deviceAdder.width(), 10,
+            self.deviceAdder.width(), self.deviceAdder.height())
 
-        super().resizeEvent(event)
+    def createDevice(self):
+        newDevice = Device(AudioSource("SIN", name = f"Audio Source {self.deviceCounter}"), self, self.app)
+        self.allDevices.append(newDevice)
+        self.deviceCounter += 1
+        self.app.updateDeviceLists()
+        self.resizeEvent(None)
+        newDevice.show()
+        return newDevice
+
+    def removeDevice(self, device):
+        deviceIdx = self.allDevices.index(device)
+        del self.allDevices[deviceIdx]
+        self.updateDeviceLists()
+
 
 class DeviceAdder(QPushButton):
     def __init__(self, app, parent):
@@ -246,7 +265,7 @@ class DeviceAdder(QPushButton):
         self.setFixedSize(QSize(40, 40))
         self.setText("+")
 
-        self.clicked.connect(app.createDevice)
+        self.clicked.connect(parent.createDevice)
 
 
 if __name__ == '__main__':

@@ -70,29 +70,29 @@ class PlayPause(QPushButton):
         else:
             self.setText("Play")
 class Device(QWidget):
-    def __init__(self, device, app):
-        super().__init__()
+    def __init__(self, device, parent, app):
+        super().__init__(parent)
 
         self.app = app
         self.device = device
 
-        self.layout = QVBoxLayout()
-        self.setLayout(self.layout)
+        self.myLayout = QVBoxLayout()
+        self.setLayout(self.myLayout)
 
         row1 = QHBoxLayout()
-        self.layout.addLayout(row1)
+        self.myLayout.addLayout(row1)
         row1.addWidget(QLabel(device.name))
         closeButton = QPushButton("X")
         closeButton.clicked.connect(self.removeDevice)
         row1.addWidget(closeButton)
 
         self.powerButton = PowerButton(self.device)
-        self.layout.addWidget(self.powerButton)
+        self.myLayout.addWidget(self.powerButton)
 
         self.freqSourceSelect = FreqSourceSelect(self.app)
-        self.layout.addWidget(self.freqSourceSelect)
+        self.myLayout.addWidget(self.freqSourceSelect)
         
-        self.setMinimumSize(QSize(200, 100))
+        self.setFixedSize(QSize(200, 100))
 
     def updateDeviceList(self):
         self.freqSourceSelect.updateDeviceList()
