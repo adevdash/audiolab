@@ -79,6 +79,11 @@ class Device(QWidget):
         self.myLayout = QVBoxLayout()
         self.setLayout(self.myLayout)
 
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setStyleSheet(
+            "background-color: black"
+        )
+
         row1 = QHBoxLayout()
         self.myLayout.addLayout(row1)
         row1.addWidget(QLabel(device.name))
