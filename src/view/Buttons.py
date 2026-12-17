@@ -2,7 +2,7 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QPushButton, QWidget, QHBoxLayout,
     QVBoxLayout, QLabel, QStackedLayout,
-    QComboBox, QTextEdit, QSizePolicy)
+    QComboBox, QTextEdit, QSizePolicy, QPlainTextEdit)
 from PySide6.QtGui import QAction, QColor, QPalette
 
 import sounddevice as sd
@@ -86,11 +86,8 @@ class Device(QWidget):
         closeButton.clicked.connect(self.removeDevice)
         row1.addWidget(closeButton)
 
-        row2 = QHBoxLayout()
-        self.layout.addLayout(row2)
-        row2.addWidget(PowerButton(device))
-        self.deviceList = QComboBox()
-        row2.addWidget(self.deviceList)
+        self.powerButton = PowerButton(self.device)
+        self.layout.addWidget(self.powerButton)
 
         self.freqSourceSelect = FreqSourceSelect(self.app)
         self.layout.addWidget(self.freqSourceSelect)
@@ -98,8 +95,7 @@ class Device(QWidget):
         self.setMinimumSize(QSize(200, 100))
 
     def updateDeviceList(self):
-        self.deviceList.clear()
-        self.deviceList.addItems([None] + [d.name for d in self.app.allDevices if d and d != self])
+        self.freqSourceSelect.updateDeviceList()
 
     def removeDevice(self):
         self.setParent(None)
@@ -166,20 +162,37 @@ class FreqSourceSelect(QWidget):
         self.deviceSelect = QComboBox()
         self.contentLayout.addWidget(self.deviceSelect)
         self.deviceSelect.addItems(self.app.allDevices)
+        self.deviceSelect.currentIndexChanged.connect(self.changeSourceDevice)
 
         # Constant frequency textbox
         self.constantLayerLayout = QHBoxLayout()
         self.constantLayerLayout.addWidget(QLabel("Frequency (Hz): "))
-        self.frequencyTextBox = QTextEdit()
+        self.frequencyTextBox = QPlainTextEdit()
         self.constantLayerLayout.addWidget(self.frequencyTextBox)
         self.constantLayer = QWidget()
         self.constantLayer.setLayout(self.constantLayerLayout)
         self.contentLayout.addWidget(self.constantLayer)
+        self.frequencyTextBox.textChanged.connect(self.constFreqChanged)
+        #self.frequencyTextBox.setFixedHeight(int(4.0/3.0 * 12 * 1.5))
         
 
     def changeFreqSource(self, idx):
         self.contentLayout.setCurrentIndex(idx)
         self.parent().device.freq_source = globals.FREQUENCY_SOURCE_TYPES[idx].lower()
+
+    def constFreqChanged(self):
+        try:
+            self.parent().device.f = float(self.frequencyTextBox.toPlainText())
+        except:
+            pass
+
+    def changeSourceDevice(self, idx):
+        pass
+
+    def updateDeviceList(self):
+        self.deviceSelect.clear()
+        self.deviceSelect.addItems([None] + [d.name for d in self.app.allDevices if d and d != self.parent()])
+        pass
 
     def sizeHint(self):
         return QSize(200, 100)

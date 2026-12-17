@@ -1,9 +1,7 @@
 import globals
 import numpy as np
 import sounddevice as sd
-import sys
-from audio.components import Playable
-class AudioSource(Playable):
+class AudioSource(object):
     def __init__(self, source_type = "SIN", freq_source = "keyboard", name = "OWEJIFJO"):
         super().__init__()
         self.name = name
@@ -14,6 +12,12 @@ class AudioSource(Playable):
         self.phase = 0
         self.f = 440
         self.buffer = np.empty(0)
+        self.isRunning = False
+
+    def start(self):
+        self.isRunning = True
+    def stop(self):
+        self.isRunning = False
 
     @property
     def f(self):
