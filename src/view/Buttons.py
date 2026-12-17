@@ -103,8 +103,8 @@ class Device(QWidget):
         self.freqSourceSelect.updateDeviceList()
 
     def removeDevice(self):
+        self.parent().removeDevice(self)
         self.setParent(None)
-        self.app.removeDevice(self)
 
     def changeFreqSource(self, idx):
         sourceType = globals.FREQUENCY_SOURCE_TYPES[idx]

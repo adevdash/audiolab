@@ -255,7 +255,7 @@ class Canvas(QWidget):
     def removeDevice(self, device):
         deviceIdx = self.allDevices.index(device)
         del self.allDevices[deviceIdx]
-        self.updateDeviceLists()
+        self.app.updateDeviceLists()
 
 
 class DeviceAdder(QPushButton):
