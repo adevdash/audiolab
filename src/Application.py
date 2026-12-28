@@ -233,8 +233,12 @@ class Canvas(QWidget):
         self.deviceCounter = 0
         self.newDeviceCounter = 0
         self.mouseLocation = QPoint(0, 0)
+        self.mouseClickLocation = QPoint(0, 0)
 
     def resizeEvent(self, event):
+        self.drawCanvas()        
+
+    def drawCanvas(self):
         w, h = self.width(), self.height()
         for d in self.allDevices.values():
             d.setGeometry(
@@ -266,20 +270,13 @@ class Canvas(QWidget):
 
 
     def mousePressEvent(self, event):
+        self.mouseClickLocation = event.pos()
         self.mouseLocation = event.pos()
         return super().mousePressEvent(event)
     
     def mouseMoveEvent(self, event):
         self.mouseLocation = event.pos()
-        # print(event.pos())
         return super().mouseMoveEvent(event)
-
-    def moveDevice(self, deviceName, childPos):
-        print(self.mouseLocation)
-        print(childPos)
-        self.newDeviceCounter = 0
-        self.deviceOffsets[deviceName] = self.mouseLocation - childPos
-        self.allDevices[deviceName].move(self.mouseLocation - childPos)
 
 
 class DeviceAdder(QPushButton):

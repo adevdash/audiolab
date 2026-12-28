@@ -82,9 +82,7 @@ class Device(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(
             "background-color: black"
-        )
-
-        
+        )        
 
         row1 = QHBoxLayout()
         self.myLayout.addLayout(row1)
@@ -93,6 +91,8 @@ class Device(QFrame):
         closeButton = QPushButton("X")
         closeButton.clicked.connect(self.removeDevice)
         row1.addWidget(closeButton)
+
+        self.mouseClickLocation = QPoint(0,0)
 
         self.powerButton = PowerButton(self.device)
         self.myLayout.addWidget(self.powerButton)
@@ -123,8 +123,19 @@ class Device(QFrame):
 
     def mouseMoveEvent(self, event):
         if self.grabBar.grabMode:
-            self.parent().moveDevice(self.name, event.pos())
+            print(self.parent().mouseLocation)
+            self.relativeOffset = self.parent().mouseLocation - self.mouseClickLocation
+            self.move(self.relativeOffset)
+            # self.parent().drawCanvas()
+            # self.relativeOffset = posDelta
         return super().mouseMoveEvent(event)
+
+    def mousePressEvent(self, event):
+        self.mouseClickLocation = event.pos()
+        return super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        return super().mouseReleaseEvent(event)
 
     @property
     def name(self):
