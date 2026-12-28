@@ -1,6 +1,6 @@
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QSize, Qt, QPoint
 from PySide6.QtWidgets import (
-    QPushButton, QWidget, QHBoxLayout,
+    QFocusFrame, QFrame, QPushButton, QWidget, QHBoxLayout,
     QVBoxLayout, QLabel, QStackedLayout,
     QComboBox, QTextEdit, QSizePolicy, QPlainTextEdit)
 from PySide6.QtGui import QAction, QColor, QPalette
@@ -69,7 +69,7 @@ class PlayPause(QPushButton):
             self.threadpool.start(AudioProcess(self, .1))
         else:
             self.setText("Play")
-class Device(QWidget):
+class Device(QFrame):
     def __init__(self, device, parent, app):
         super().__init__(parent)
 
@@ -84,9 +84,12 @@ class Device(QWidget):
             "background-color: black"
         )
 
+        
+
         row1 = QHBoxLayout()
         self.myLayout.addLayout(row1)
-        row1.addWidget(QLabel(device.name))
+        self.grabBar = GrabBar(self)
+        row1.addWidget(self.grabBar)
         closeButton = QPushButton("X")
         closeButton.clicked.connect(self.removeDevice)
         row1.addWidget(closeButton)
@@ -96,8 +99,14 @@ class Device(QWidget):
 
         self.freqSourceSelect = FreqSourceSelect(self.app)
         self.myLayout.addWidget(self.freqSourceSelect)
+
+        self.setMouseTracking(True)
         
         self.setFixedSize(QSize(200, 100))
+
+        self.relativeOffset = QPoint(
+            self.parent().width()//2 - self.width()//2,
+            self.parent().height()//2 - self.height()//2)
 
     def updateDeviceList(self):
         self.freqSourceSelect.updateDeviceList()
@@ -111,6 +120,11 @@ class Device(QWidget):
         self.device.freq_source = sourceType.casefold()
         if sourceType == "Keyboard":
             pass
+
+    def mouseMoveEvent(self, event):
+        if self.grabBar.grabMode:
+            self.parent().moveDevice(self.name, event.pos())
+        return super().mouseMoveEvent(event)
 
     @property
     def name(self):
@@ -201,3 +215,24 @@ class FreqSourceSelect(QWidget):
 
     def sizeHint(self):
         return QSize(200, 100)
+
+class GrabBar(QWidget):
+    def __init__(self, parent):
+        super().__init__(parent)
+
+        layout = QVBoxLayout()
+        self.setLayout(layout)
+        self.displayText = QLabel("#")
+        layout.addWidget(self.displayText)
+
+        self.grabMode = False
+
+        # self.setMouseTracking(True)
+
+    def mousePressEvent(self, event):
+        self.grabMode = True
+        return super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        self.grabMode = False
+        return super().mouseReleaseEvent(event)

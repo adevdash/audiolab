@@ -1,4 +1,4 @@
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QPoint, QSize, Qt
 from PySide6.QtGui import QAction, QColor, QPalette
 from PySide6 import QtGui
 from PySide6.QtWidgets import QApplication, QWidget, QMainWindow, \
@@ -44,8 +44,8 @@ class Application(QMainWindow):
         return newDevice
 
     def removeDevice(self, device):
-        deviceIdx = self.allDevices.index(device)
-        del self.allDevices[deviceIdx]
+        del self.deviceOffsets[device.name]
+        del self.allDevices[device.name]
         self.updateDeviceLists()
 
     def updateDeviceLists(self):
@@ -227,17 +227,18 @@ class Canvas(QWidget):
     def __init__(self, app):
         super().__init__()
         self.app = app
-        self.deviceOffsets = []
-        self.allDevices = []
+        self.allDevices = {}
         self.deviceAdder = DeviceAdder(app, self)
         self.deviceOffset = [0, 0]
         self.deviceCounter = 0
+        self.newDeviceCounter = 0
+        self.mouseLocation = QPoint(0, 0)
 
     def resizeEvent(self, event):
         w, h = self.width(), self.height()
-        for d in self.allDevices:
+        for d in self.allDevices.values():
             d.setGeometry(
-                w//2 - d.width(), h//2 - d.height(),
+                d.relativeOffset.x(), d.relativeOffset.y(),
                 d.width(), d.height()
             )
         self.deviceAdder.setGeometry(
@@ -246,17 +247,40 @@ class Canvas(QWidget):
 
     def createDevice(self):
         newDevice = Device(AudioSource("SIN", name = f"Audio Source {self.deviceCounter}"), self, self.app)
-        self.allDevices.append(newDevice)
+        newDevice.relativeOffset = QPoint(
+            newDevice.relativeOffset.x() + 5*self.newDeviceCounter,
+            newDevice.relativeOffset.y() + 5*self.newDeviceCounter
+        )
+        self.allDevices[newDevice.name] = newDevice
         self.deviceCounter += 1
+        self.newDeviceCounter += 1
         self.app.updateDeviceLists()
         self.resizeEvent(None)
         newDevice.show()
         return newDevice
 
     def removeDevice(self, device):
-        deviceIdx = self.allDevices.index(device)
-        del self.allDevices[deviceIdx]
+        del self.deviceOffsets[device.name]
+        del self.allDevices[device.name]
         self.app.updateDeviceLists()
+
+
+    def mousePressEvent(self, event):
+        self.mouseLocation = event.pos()
+        return super().mousePressEvent(event)
+    
+    def mouseMoveEvent(self, event):
+        self.mouseLocation = event.pos()
+        # print(event.pos())
+        return super().mouseMoveEvent(event)
+
+    def moveDevice(self, deviceName, childPos):
+        print(self.mouseLocation)
+        print(childPos)
+        self.newDeviceCounter = 0
+        self.deviceOffsets[deviceName] = self.mouseLocation - childPos
+        self.allDevices[deviceName].move(self.mouseLocation - childPos)
+
 
 class DeviceAdder(QPushButton):
     def __init__(self, app, parent):
