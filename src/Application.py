@@ -256,7 +256,7 @@ class Canvas(QWidget):
             newDevice.relativeOffset.x() + 5*self.newDeviceCounter,
             newDevice.relativeOffset.y() + 5*self.newDeviceCounter
         )
-        self.allDevices[newDevice.name] = newDevice
+        self.allDevices[newDevice.id] = newDevice
         self.deviceCounter += 1
         self.newDeviceCounter += 1
         self.app.updateDeviceLists()
@@ -265,7 +265,7 @@ class Canvas(QWidget):
         return newDevice
 
     def removeDevice(self, device):
-        del self.allDevices[device.name]
+        del self.allDevices[device.id]
         self.app.updateDeviceLists()
 
     def mousePressEvent(self, event):

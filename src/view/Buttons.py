@@ -8,6 +8,7 @@ from PySide6.QtGui import QAction, QColor, QPalette
 import sounddevice as sd
 import globals
 import time
+import uuid
 
 from PySide6.QtCore import QRunnable, QThreadPool, QTimer, Slot
 # ...
@@ -73,6 +74,7 @@ class Device(QFrame):
     def __init__(self, device, parent, app):
         super().__init__(parent)
 
+        self.id = str(uuid.uuid4())
         self.app = app
         self.device = device
 
