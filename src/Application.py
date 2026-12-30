@@ -234,6 +234,7 @@ class Canvas(QWidget):
         self.newDeviceCounter = 0
         self.mouseLocation = QPoint(0, 0)
         self.mouseClickLocation = QPoint(0, 0)
+        self.setMouseTracking(True)
 
     def resizeEvent(self, event):
         self.drawCanvas()        

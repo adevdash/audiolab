@@ -123,11 +123,8 @@ class Device(QFrame):
 
     def mouseMoveEvent(self, event):
         if self.grabBar.grabMode:
-            print(self.parent().mouseLocation)
             self.relativeOffset = self.parent().mouseLocation - self.mouseClickLocation
             self.move(self.relativeOffset)
-            # self.parent().drawCanvas()
-            # self.relativeOffset = posDelta
         return super().mouseMoveEvent(event)
 
     def mousePressEvent(self, event):
