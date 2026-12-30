@@ -265,10 +265,8 @@ class Canvas(QWidget):
         return newDevice
 
     def removeDevice(self, device):
-        del self.deviceOffsets[device.name]
         del self.allDevices[device.name]
         self.app.updateDeviceLists()
-
 
     def mousePressEvent(self, event):
         self.mouseClickLocation = event.pos()
